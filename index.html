@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oil Bulk Pricing Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>Oil Bulk Pricing Manager</h1>
+      <div class="tier-legend">
+        <span class="tier-badge tier-low">&lt;100 gal/mo → Cost + 23%</span>
+        <span class="tier-badge tier-mid">100–300 gal/mo → Cost + 19%</span>
+        <span class="tier-badge tier-high">&gt;300 gal/mo → Cost + 17%</span>
+      </div>
+    </header>
+
+    <div class="setup-bar">
+      <details class="dropdown" id="gradeCostsDropdown">
+        <summary>Grade Costs</summary>
+        <div class="dropdown-panel dropdown-panel-wide">
+          <div class="grade-costs" id="gradeCosts"></div>
+        </div>
+      </details>
+
+      <details class="dropdown" id="importDropdown">
+        <summary>Import Customers</summary>
+        <div class="dropdown-panel">
+          <div class="import-actions">
+            <label class="btn btn-primary file-label">
+              Import CSV
+              <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden />
+            </label>
+            <button type="button" class="btn btn-secondary" id="downloadTemplateBtn">Template</button>
+            <button type="button" class="btn btn-secondary" id="loadSampleBtn">Sample</button>
+            <button type="button" class="btn btn-danger" id="clearCustomersBtn">Clear</button>
+          </div>
+          <p class="hint">CSV: <code>Customer Name</code>, <code>T12M Gallons</code></p>
+          <div id="importStatus" class="import-status" hidden></div>
+        </div>
+      </details>
+
+      <p id="customerSummary" class="setup-summary">Import customers and set grade costs to calculate prices.</p>
+    </div>
+
+    <main class="pricing-panel">
+      <div class="pricing-toolbar">
+        <input type="search" id="searchInput" placeholder="Search customers..." class="search-input" />
+        <button type="button" class="btn btn-primary" id="exportPricingBtn" disabled>Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table id="pricingTable">
+          <thead id="pricingTableHead"></thead>
+          <tbody id="pricingTableBody">
+            <tr>
+              <td colspan="6" class="empty-state">No customers loaded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
