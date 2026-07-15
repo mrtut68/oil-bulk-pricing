@@ -1,4 +1,4 @@
-# Publish Oil Bulk Pricing for Your Team
+# Publish BULK OIL PRICING for Your Team
 
 This app is a static website — no server or database required. Once published, anyone with the link can open it in a browser.
 
