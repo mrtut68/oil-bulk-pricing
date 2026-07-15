@@ -38,7 +38,39 @@ const SAMPLE_CUSTOMERS = [
   { id: "C008", name: "Mountain View Motel", t12mGallons: 180 },
   { id: "C009", name: "North County Transport", t12mGallons: 10800 },
   { id: "C010", name: "Riverside Restaurant Group", t12mGallons: 1440 },
+  { id: "C011", name: "Rapid Lube - Barnhart", t12mGallons: 2100 },
+  { id: "C012", name: "Rapid Lube - Festus", t12mGallons: 1800 },
+  { id: "C013", name: "Rapid Lube - Imperial", t12mGallons: 1500 },
 ];
+
+/** Merge every "Rapid Lube …" account into a single "Rapid Lube" location. */
+function consolidateRapidLubeCustomers(customers) {
+  const rapidLube = [];
+  const others = [];
+
+  for (const customer of customers) {
+    if (/^rapid\s*lube\b/i.test(String(customer.name || "").trim())) {
+      rapidLube.push(customer);
+    } else {
+      others.push(customer);
+    }
+  }
+
+  if (rapidLube.length === 0) return customers;
+  if (rapidLube.length === 1 && rapidLube[0].name.trim() === "Rapid Lube") {
+    return customers;
+  }
+
+  const totalGallons = rapidLube.reduce((sum, c) => sum + Number(c.t12mGallons || 0), 0);
+  return [
+    ...others,
+    {
+      id: rapidLube[0].id || "RAPID-LUBE",
+      name: "Rapid Lube",
+      t12mGallons: totalGallons,
+    },
+  ];
+}
 
 let state = loadState();
 
@@ -60,6 +92,12 @@ function loadState() {
     if (saved) {
       const parsed = JSON.parse(saved);
       parsed.grades = syncGradeShortNames(parsed.grades || createDefaultGrades());
+      const rawCustomers = parsed.customers || [];
+      parsed.customers = consolidateRapidLubeCustomers(rawCustomers);
+      // Persist consolidation when Rapid Lube rows were merged or renamed.
+      if (JSON.stringify(rawCustomers) !== JSON.stringify(parsed.customers)) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      }
       return parsed;
     }
   } catch {
@@ -169,7 +207,7 @@ function parseCsv(text) {
     throw new Error(errors[0] || "No valid customer rows found in CSV.");
   }
 
-  return { customers, errors };
+  return { customers: consolidateRapidLubeCustomers(customers), errors };
 }
 
 function parseCsvLine(line) {
@@ -410,10 +448,10 @@ downloadTemplateBtn.addEventListener("click", () => {
 });
 
 loadSampleBtn.addEventListener("click", () => {
-  state.customers = SAMPLE_CUSTOMERS.map((c) => ({ ...c }));
+  state.customers = consolidateRapidLubeCustomers(SAMPLE_CUSTOMERS.map((c) => ({ ...c })));
   saveState();
   renderPricingTable();
-  showImportStatus(`Loaded ${SAMPLE_CUSTOMERS.length} sample customers.`, "success");
+  showImportStatus(`Loaded ${state.customers.length} sample customers.`, "success");
 });
 
 clearCustomersBtn.addEventListener("click", () => {

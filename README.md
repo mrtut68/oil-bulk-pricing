@@ -1,4 +1,4 @@
-# Oil Bulk Pricing Manager
+# BULK OIL PRICING
 
 A simple web application for oil distribution managers to set bulk customer pricing based on trailing 12-month purchase volume and current product costs.
 
@@ -50,6 +50,8 @@ Prepare a CSV file with these columns:
 Click **Choose CSV File** to import, or use **Download Template** for a starter file.
 
 A sample file (`sample-customers.csv`) is included in this folder.
+
+Accounts whose names start with **Rapid Lube** are automatically combined into a single **Rapid Lube** location (gallons summed).
 
 ### 3. Review calculated pricing
 
